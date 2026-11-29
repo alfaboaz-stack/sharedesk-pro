@@ -29,9 +29,11 @@ settings = {
         # Our server; also makes the UI stop treating us as the public server.
         "custom-rendezvous-server": SERVER,
         "key": KEY,
-        # Only the permanent password (plus 2FA) opens a connection.
+        # No one-time password. A connection is accepted with the permanent
+        # password (plus 2FA), or by the person at the host clicking "Accept"
+        # (RustDesk's default "both" mode; needed for portable support sessions).
+        # Only server-approved masters can request a connection at all.
         "verification-method": "use-permanent-password",
-        "approve-mode": "password",
         "allow-numeric-one-time-password": "N",
         # Settings a user must not change.
         "hide-server-settings": "Y",
