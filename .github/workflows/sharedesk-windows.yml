@@ -48,11 +48,15 @@ jobs:
             app_name: ShareDesk-Pro
             display_name: ShareDesk Pro
             tag: sharedesk-pro
+            release_flags: --prerelease --latest=false
           # Host: can only be controlled; needs no approval.
           - variant: host
             app_name: ShareDesk-Pro-Host
             display_name: ShareDesk Pro Host
             tag: sharedesk-pro-host
+            # The host is the repository's "latest" release, so
+            # releases/latest/download/ShareDesk-Pro-Host.exe always points to it.
+            release_flags: --latest
     env:
       TARGET: x86_64-pc-windows-msvc
       VCPKG_TRIPLET: x64-windows-static
@@ -270,6 +274,10 @@ jobs:
         shell: bash
         run: |
           cd SignOutput
+          # Copies without the version in the name, for a download link that
+          # never changes (releases/latest/download/ShareDesk-Pro-Host.exe).
+          cp "$APP_NAME-$VERSION-x86_64.exe" "$APP_NAME.exe"
+          cp "$APP_NAME-$VERSION-x86_64.msi" "$APP_NAME.msi"
           sha256sum *.msi *.exe > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
@@ -289,7 +297,7 @@ jobs:
           RELEASE_TAG: ${{ env.TAG_NAME }}-${{ env.VERSION }}-b${{ github.run_number }}
         run: |
           gh release create "$RELEASE_TAG" SignOutput/*.msi SignOutput/*.exe SignOutput/SHA256SUMS.txt \
-            --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" ${{ matrix.release_flags }} \
             --title "${{ matrix.display_name }} ${{ env.VERSION }} (build ${{ github.run_number }})" \
             --notes "ShareDesk Pro for Windows x64, built from this repository (based on RustDesk, AGPL-3.0). The server address and key are built in.
 
